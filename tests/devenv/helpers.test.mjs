@@ -378,13 +378,12 @@ describe("git tag helper flags", () => {
 
 describe("npm pack smoke assertions", () => {
   it("accepts a typical dry-run path list", () => {
-    expect(
-      assertPackSmokePaths(["package.json", "dist/index.js", "dist/index.d.ts", "README.md"]).ok,
-    ).toBe(true);
+    expect(assertPackSmokePaths(["package.json", "cli/main.js", "README.md"]).ok).toBe(true);
   });
 
-  it("rejects missing dist or secrets", () => {
+  it("rejects a missing CLI, app files or secrets", () => {
     expect(assertPackSmokePaths(["package.json"]).ok).toBe(false);
-    expect(assertPackSmokePaths(["package.json", "dist/index.js", ".env"]).ok).toBe(false);
+    expect(assertPackSmokePaths(["package.json", "cli/main.js", "src/main.ts"]).ok).toBe(false);
+    expect(assertPackSmokePaths(["package.json", "cli/main.js", ".env"]).ok).toBe(false);
   });
 });

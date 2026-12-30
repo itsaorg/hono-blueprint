@@ -2,12 +2,17 @@
 # 🧪 CI — continuous integration on every push/PR to main and develop
 # =============================================================================
 # 📌 Purpose: run `npm run check` (tsc:typecheck → prettier:check → eslint:lint
-#    → layout:check → vitest:run → tsc:build). Does NOT publish to npm.
+#    → layout:check → vitest:run → tsc:build), then start the built API
+#    and its container image. Publishes nothing.
 # ▶️ Example trigger: push a commit to `main`, or open a PR into `develop`.
 # =============================================================================
 
 # 🏷️ name: workflow display name in the GitHub Actions UI
 name: ci
+
+# 🔒 permissions: the jobs only read the repo
+permissions:
+  contents: read
 
 # 🔔 on: events that start this workflow
 on:
@@ -19,14 +24,19 @@ on:
   pull_request:
     # 🌿 branches: base branches that receive the PR
     branches: [main, develop]
+  # ▶️ workflow_dispatch: start a run by hand when a push did not
+  workflow_dispatch:
 
 # 🧩 jobs: named work units
 jobs:
-  # 🆔 ci: job id
-  ci:
-    # 🖥️ runs-on: GitHub-hosted runner image
-    runs-on: ubuntu-latest
-    # 📋 steps: ordered actions and shell commands
+  # 🧪 api: the full gate and the built API on Linux and Windows
+  api:
+    strategy:
+      # 🔎 fail-fast off: one failing system does not hide the other
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       # ⬇️ checkout: clone this repo into the runner workspace
       - uses: actions/checkout@v7
@@ -34,5 +44,23 @@ jobs:
       - uses: ./.github/actions/setup
       # ✅ check: full CI gate via package.scripts → .devenv
       - run: npm run check
-      # 📦 pack smoke: dry-run tarball must include dist/ (prepublish shape)
+      # 💨 smoke: the built API starts, answers and stops
+      - run: npm run api:smoke
+      # 🐳 docker: the same check on the container image
+      - run: npm run api:smoke -- --docker
+        if: runner.os == 'Linux'
+      # 📦 pack smoke: only the template publishes to npm; an API skips this
       - run: npm run npm:pack:smoke
+        if: runner.os == 'Linux'
+      # 🧬 verify: a new API installs and passes its check; an API skips this
+      - run: npm run blueprint:verify
+
+  # 🚦 ci: one required check that is green only when every system is
+  ci:
+    needs: api
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.api.result }}

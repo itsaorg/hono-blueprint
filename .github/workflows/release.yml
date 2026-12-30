@@ -1,9 +1,10 @@
 # =============================================================================
-# 🚀 release — publish to npm + GitHub Release on version tags
+# 🚀 release — check and GitHub Release on version tags
 # =============================================================================
-# 📌 Purpose: on `v*` tag push, `npm run check`, then `npm run npm:release`
-#    (tsc:build + npm:publish:worker with OIDC provenance), then
-#    `gh release create` with generated notes.
+# 📌 Purpose: on a `v*` tag, run `npm run check`, then create the GitHub
+#    Release with generated notes. The template itself also publishes its
+#    init CLI to npm with provenance; an API has no cli/ folder, so that
+#    step is skipped there. Deploying the API is up to you.
 # 🔐 Trusted Publishing binds to THIS filename (`release.yml`).
 # ▶️ Example trigger: `git push origin v0.1.0` after git-flow release finish.
 # =============================================================================
@@ -39,11 +40,14 @@ jobs:
       - uses: actions/checkout@v7
       # 🧰 setup: Node from .nvmrc + npm clean-install
       - uses: ./.github/actions/setup
+      # 🏷️ tag: must match the version in package.json
+      - run: npm run git:tag:verify
       # ✅ check: full CI gate
       - id: check
         run: npm run check
-      # 🚢 npm:release: build + publish worker (registry-aware dist-tag)
+      # 🚢 npm:release: only the template (it ships cli/); an API skips this
       - id: publish
+        if: ${{ hashFiles('cli/main.js') != '' }}
         run: npm run npm:release
       # 📢 Create GitHub Release even when publish fails (after check passed)
       - name: Create GitHub Release

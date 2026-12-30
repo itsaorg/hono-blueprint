@@ -1,0 +1,8 @@
+# Send only what the build needs, and never a secret.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!configs/tsconfig.json
+!src/
+!.devenv/

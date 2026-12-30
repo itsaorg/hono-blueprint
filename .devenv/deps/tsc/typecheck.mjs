@@ -3,7 +3,8 @@
 /** ==============================================================
  * 🔎 Typecheck
  * ---------------------------------------------------------------
- * Runs the TypeScript compiler with `--noEmit` so types are
+ * Runs the TypeScript compiler with `--noEmit` on `src/`,
+ * `tests/` and `configs/`, so types are
  * checked without writing any `dist/` output. Forward extra flags
  * after `--` if you need them. Prefer this in CI and local gates
  * before a full emit.
@@ -30,7 +31,7 @@
 
 import { forwardedArgs, runTool } from "../../lib/tool-lib.mjs";
 
-const args = ["--project", "tsconfig.json", "--noEmit", "--pretty"].concat(forwardedArgs());
+const args = ["--project", "tsconfig.eslint.json", "--noEmit", "--pretty"].concat(forwardedArgs());
 process.exitCode = runTool({
   label: "tsc:typecheck",
   bin: "tsc",

@@ -6,12 +6,17 @@
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"
   },
-  "keywords": [],
+  "keywords": [
+    "hono",
+    "api",
+    "openapi",
+    "zod",
+    "typescript",
+    "blueprint",
+    "template"
+  ],
   "license": "Apache-2.0",
   "type": "module",
-  "sideEffects": false,
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/itsaorg/hono-blueprint.git"
@@ -22,25 +27,28 @@
     "node": ">=26.0.0 <27.0.0"
   },
   "files": [
-    "dist/",
+    "cli/",
     "package.json",
-    "CHANGELOG.md",
-    "NOTICE",
+    "README.md",
     "LICENSE",
-    "README.md"
+    "NOTICE",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "access": "public"
   },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
   "scripts": {
     "prepare": "node .devenv/prepare.mjs",
     "husky:prepare": "node .devenv/deps/husky/prepare.mjs",
+    "dev": "npm run node:dev --",
+    "build": "npm run tsc:build --",
+    "start": "npm run node:start --",
+    "node:dev": "node .devenv/deps/node/dev.mjs",
+    "node:start": "node .devenv/deps/node/start.mjs",
+    "api:smoke": "node .devenv/tools/api/smoke.mjs",
+    "docker:build": "node .devenv/tools/docker/build.mjs",
+    "docker:ci:linux": "node .devenv/tools/docker/ci-linux.mjs",
+    "blueprint:verify": "node .devenv/tools/blueprint/verify.mjs",
     "tsc:typecheck": "node .devenv/deps/tsc/typecheck.mjs",
     "tsc:emit": "node .devenv/deps/tsc/emit.mjs",
     "tsc:build": "node .devenv/deps/tsc/build.mjs",
@@ -58,7 +66,6 @@
     "vitest:coverage": "node .devenv/deps/vitest/coverage.mjs",
     "vitest:verbose": "node .devenv/deps/vitest/verbose.mjs",
     "check": "node .devenv/deps/check/run.mjs",
-    "cli:export": "node .devenv/tools/cli/export.mjs",
     "commitlint": "node .devenv/deps/commitlint/lint.mjs",
     "lint-staged": "node .devenv/deps/lint-staged/run.mjs",
     "clean:dist": "node .devenv/utils/clean.mjs --path dist --recursive",
@@ -150,10 +157,26 @@
     "vitest": "^5.0.3"
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "typedoc": {
+      "minimatch": "^11.0.1"
+    }
   },
   "lint-staged": {
     "*.{ts,js,mjs,cjs,json,md,yml,yaml}": "prettier --config configs/.prettierrc.json --ignore-path configs/prettierignore --write",
     "*.ts": "eslint --config configs/eslint.config.js --fix"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@hono/zod-openapi": "^1.7.3",
+    "@scalar/hono-api-reference": "^0.12.34",
+    "hono": "^5.0.6",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "bin": {
+    "hono-blueprint": "cli/main.js"
+  },
+  "blueprint": {
+    "private": true
   }
 }
