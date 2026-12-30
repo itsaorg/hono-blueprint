@@ -42,7 +42,7 @@ import { boxBanner, boxDone, logInfo, logOk, logSkip, repoRoot } from "../../lib
  * @returns {string} Directory path.
  *
  * @example
- * changesetDirPath(); // ".../ts-blueprint/.changeset"
+ * changesetDirPath(); // ".../hono-blueprint/.changeset"
  */
 export function changesetDirPath() {
   return path.join(repoRoot, ".changeset");

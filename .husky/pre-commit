@@ -17,7 +17,7 @@
 # =============================================================================
 # 📌 Purpose: before a commit is created, (1) lint-staged on the index, then
 #    (2) `npm run check` (tsc:typecheck → prettier:check → eslint:lint →
-#    layout:check → vitest:run → tsc:build). Does NOT run vitest:coverage.
+#    layout:check → vitest:run → build). Does NOT run vitest:coverage.
 # ▶️ Skip once: HUSKY=0 git commit …
 # ⚠️ Do NOT source .husky/_/husky.sh (deprecated in Husky v9+, fails in v10).
 # =============================================================================

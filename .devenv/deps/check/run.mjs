@@ -5,7 +5,7 @@
  * ---------------------------------------------------------------
  * Local/CI quality gate. Runs scripts in order: `tsc:typecheck`,
  * `prettier:check`, `eslint:lint`, `layout:check`, `vitest:run`,
- * then `tsc:build`. Stops at the first failure. Does not collect
+ * then `build`. Stops at the first failure. Does not collect
  * coverage — use `vitest:coverage` separately when you need it.
  *
  * HOW TO RUN:
@@ -44,7 +44,7 @@ const steps = [
   "eslint:lint",
   "layout:check",
   "vitest:run",
-  "tsc:build",
+  "build",
 ];
 
 const { name, version } = readPackageIdentity();

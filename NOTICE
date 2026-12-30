@@ -1,5 +1,5 @@
-@itsaorg/ts-blueprint
-TypeScript library blueprint and GitHub template for Itsa repositories.
+@itsaorg/hono-blueprint
+Hono web API blueprint and init CLI.
 
 Copyright © 2026 Astitv Singh
 

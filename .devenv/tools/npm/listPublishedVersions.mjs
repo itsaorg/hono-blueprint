@@ -10,7 +10,7 @@
  *
  * HOW TO RUN:
  *   npm run npm:list-published-versions
- *   npm run npm:list-published-versions -- @itsaorg/ts-blueprint
+ *   npm run npm:list-published-versions -- @itsaorg/hono-blueprint
  *   node .devenv/tools/npm/listPublishedVersions.mjs
  *
  * ---------------------------------------------------------------
@@ -26,7 +26,7 @@
  *
  * @example
  * import { listPublishedVersions } from "./listPublishedVersions.mjs";
- * listPublishedVersions("@itsaorg/ts-blueprint");
+ * listPublishedVersions("@itsaorg/hono-blueprint");
  */
 
 import path from "node:path";
@@ -49,7 +49,7 @@ import {
  * @returns {string[]} Version strings (may be empty).
  *
  * @example
- * listPublishedVersions("@itsaorg/ts-blueprint"); // ["1.0.0"]
+ * listPublishedVersions("@itsaorg/hono-blueprint"); // ["1.0.0"]
  */
 export function listPublishedVersions(name) {
   const pkg = String(name ?? "").trim();

@@ -3,9 +3,10 @@
 /** ==============================================================
  * 📦 npm pack smoke
  * ---------------------------------------------------------------
- * Builds `dist/` when needed, runs `npm pack --dry-run`, and
- * asserts the would-be tarball includes `package/dist/` entry
- * paths while excluding typical secrets (`.env`, `node_modules`).
+ * Runs `npm pack --dry-run` and asserts the would-be tarball holds
+ * the init CLI and none of the app, `.env` or `node_modules`. An API
+ * made from this template has no `cli/` and is private, so there it
+ * only says so.
  * Used locally and from CI after `npm run check`.
  *
  * HOW TO RUN:
@@ -37,34 +38,10 @@ import {
   boxDone,
   logError,
   logGo,
-  logInfo,
   logOk,
+  logSkip,
   repoRoot,
-  runNpmScript,
 } from "../../../lib/tool-lib.mjs";
-
-/**
- * Ensures `dist/index.js` exists (runs `tsc:build` when missing).
- *
- * @returns {{ ok: boolean }} Outcome.
- *
- * @example
- * ensureDistBuilt();
- */
-export function ensureDistBuilt() {
-  const entry = path.join(repoRoot, "dist", "index.js");
-  if (existsSync(entry)) {
-    logOk("dist/index.js already present");
-    return { ok: true };
-  }
-  logGo("dist missing — running tsc:build");
-  const code = runNpmScript("tsc:build");
-  if (code !== 0) {
-    logError("tsc:build failed before pack smoke");
-    return { ok: false };
-  }
-  return { ok: true };
-}
 
 /**
  * Runs `npm pack --dry-run --json --ignore-scripts` and returns file paths.
@@ -120,22 +97,17 @@ export function listPackDryRunPaths() {
 }
 
 /**
- * Asserts pack dry-run output looks like a publishable library tarball.
+ * Asserts pack dry-run output looks like the init CLI's tarball.
  *
  * @param {string[]} paths - Paths from `listPackDryRunPaths`.
  * @returns {{ ok: boolean }} Outcome.
  *
  * @example
- * assertPackSmokePaths(["package/dist/index.js", "package/package.json"]);
+ * assertPackSmokePaths(["cli/main.js", "package.json"]);
  */
 export function assertPackSmokePaths(paths) {
-  const hasDist = paths.some(
-    (p) =>
-      p === "dist/index.js" ||
-      p.startsWith("dist/") ||
-      p.includes("package/dist/") ||
-      p.endsWith("/dist/index.js"),
-  );
+  const hasCli = paths.includes("cli/main.js");
+  const hasApp = paths.some((p) => p.startsWith("src/") || p.startsWith("dist/"));
   const hasPackageJson = paths.some(
     (p) =>
       p === "package.json" || p.endsWith("/package.json") || p.includes("package/package.json"),
@@ -148,9 +120,12 @@ export function assertPackSmokePaths(paths) {
       p.includes("node_modules/") ||
       p.startsWith("node_modules/"),
   );
-  if (!hasDist) {
-    logError("npm pack dry-run did not list dist/ contents.");
-    logInfo("Ensure prepublishOnly/tsc:build ran and files[] includes dist/.");
+  if (!hasCli) {
+    logError("npm pack dry-run did not list cli/main.js.");
+    return { ok: false };
+  }
+  if (hasApp) {
+    logError("npm pack dry-run lists app files. Check files[] in package.json.");
     return { ok: false };
   }
   if (!hasPackageJson) {
@@ -166,7 +141,7 @@ export function assertPackSmokePaths(paths) {
 }
 
 /**
- * Full pack smoke: ensure build → dry-run → assert.
+ * Full pack smoke: dry-run → assert.
  *
  * @returns {{ ok: boolean }} Outcome.
  *
@@ -174,8 +149,9 @@ export function assertPackSmokePaths(paths) {
  * if (!packSmoke().ok) process.exit(1);
  */
 export function packSmoke() {
-  if (!ensureDistBuilt().ok) {
-    return { ok: false };
+  if (!existsSync(path.join(repoRoot, "cli", "main.js"))) {
+    logSkip("No cli/ folder: this API is not published to npm.");
+    return { ok: true };
   }
   logGo("npm pack --dry-run");
   let paths;

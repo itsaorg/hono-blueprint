@@ -1,0 +1,10 @@
+// The Worker's name comes from package.json: npm run dev and npm run wrangler:deploy pass it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-17",
+  // `npm run dev` changes NODE_ENV to development. .env.example lists the other settings.
+  "vars": { "NODE_ENV": "production" },
+  "observability": { "enabled": true },
+  "send_metrics": false,
+}
