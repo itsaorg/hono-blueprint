@@ -1,7 +1,7 @@
 {
   "name": "@itsaorg/hono-blueprint",
   "description": "Hono web API blueprint: a typed, validated and documented HTTP service on Node.js, with health checks, tests and a container image, plus the ts-blueprint toolchain and an init CLI",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "author": {
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"
@@ -49,6 +49,7 @@
     "docker:build": "node .devenv/tools/docker/build.mjs",
     "docker:ci:linux": "node .devenv/tools/docker/ci-linux.mjs",
     "blueprint:verify": "node .devenv/tools/blueprint/verify.mjs",
+    "blueprint:sync": "node .devenv/tools/blueprint/sync.mjs",
     "tsc:typecheck": "node .devenv/deps/tsc/typecheck.mjs",
     "tsc:emit": "node .devenv/deps/tsc/emit.mjs",
     "tsc:build": "node .devenv/deps/tsc/build.mjs",
@@ -170,13 +171,53 @@
     "@hono/zod-openapi": "^1.7.3",
     "@scalar/hono-api-reference": "^0.12.34",
     "hono": "^5.0.6",
-    "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "bin": {
     "hono-blueprint": "cli/main.js"
   },
   "blueprint": {
-    "private": true
+    "private": true,
+    "options": [
+      {
+        "name": "runtime",
+        "question": "Where will the API run?",
+        "choices": [
+          "node",
+          "cloudflare-workers",
+          "aws-lambda"
+        ],
+        "default": "node",
+        "remove": {
+          "node": [
+            ".devenv/tools/blueprint/",
+            ".github/workflows/blueprint.yml"
+          ],
+          "cloudflare-workers": [
+            ".devenv/tools/blueprint/",
+            ".github/workflows/blueprint.yml",
+            "src/main.ts",
+            "src/server.ts",
+            "src/address.ts",
+            "tests/unit/address.test.ts",
+            "tests/integration/server.test.ts",
+            ".devenv/deps/node/",
+            "Dockerfile",
+            ".dockerignore",
+            ".devenv/tools/docker/build.mjs",
+            ".devenv/tools/docker/run.mjs",
+            ".devenv/deps/tsc/build.mjs",
+            ".devenv/deps/tsc/emit.mjs"
+          ],
+          "aws-lambda": [
+            ".devenv/tools/blueprint/",
+            ".github/workflows/blueprint.yml",
+            ".devenv/deps/node/start.mjs",
+            ".devenv/deps/tsc/build.mjs",
+            ".devenv/deps/tsc/emit.mjs"
+          ]
+        }
+      }
+    ]
   }
 }

@@ -3,7 +3,7 @@
 
 import type { ErrorHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
-import type { Logger } from "pino";
+import type { Logger } from "./logger.ts";
 import { problem } from "./problem.ts";
 
 /**
@@ -19,7 +19,7 @@ export function onError(logger: Logger): ErrorHandler {
     if (error instanceof HTTPException) {
       return problem(c, error.status, error.message || undefined);
     }
-    logger.error({ err: error, requestId: c.get("requestId") }, "request failed");
+    logger.error("request failed", { requestId: c.get("requestId"), error });
     return problem(c, 500);
   };
 }

@@ -4,23 +4,23 @@
 import { once } from "node:events";
 import { request } from "node:http";
 import type { IncomingMessage } from "node:http";
-import { pino } from "pino";
 import { describe, expect, it } from "vitest";
-import { readConfig } from "../../src/config.ts";
 import { startServer } from "../../src/server.ts";
+import { makeApp } from "../unit/make-app.ts";
 
-const logger = pino({ level: "silent" });
+const address = { host: "127.0.0.1", port: 0 };
+const { app } = makeApp();
 
 describe("startServer", () => {
   it("answers over HTTP and stops", async () => {
-    const server = await startServer(readConfig({ PORT: "0" }), logger);
+    const server = await startServer(app, address);
     expect((await fetch(`${server.url}/health/ready`)).status).toBe(200);
     await server.close();
     await expect(fetch(`${server.url}/health/ready`)).rejects.toThrow();
   });
 
   it("lets an open request finish before it stops", async () => {
-    const server = await startServer(readConfig({ PORT: "0" }), logger);
+    const server = await startServer(app, address);
     const open = request(`${server.url}/v1/notes`, {
       method: "POST",
       agent: false,
@@ -41,9 +41,9 @@ describe("startServer", () => {
   });
 
   it("fails when the port is taken", async () => {
-    const first = await startServer(readConfig({ PORT: "0" }), logger);
-    const { port } = new URL(first.url);
-    await expect(startServer(readConfig({ PORT: port }), logger)).rejects.toThrow("EADDRINUSE");
+    const first = await startServer(app, address);
+    const port = Number(new URL(first.url).port);
+    await expect(startServer(app, { ...address, port })).rejects.toThrow("EADDRINUSE");
     await first.close();
   });
 });

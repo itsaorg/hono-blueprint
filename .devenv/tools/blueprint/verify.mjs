@@ -5,11 +5,13 @@
 /**
  * Creates a new API with this repo's own init CLI in a temporary folder, then
  * runs `npm run setup` there, as a user would: install, then the full check.
- * An API made from this template has no `cli/`, so there it only says so.
+ * The CLI does not copy this script into new APIs.
  *
  * HOW TO RUN:
- *   npm run blueprint:verify
- *   npm run blueprint:verify -- --keep   (leaves the new API on disk)
+ *   npm run blueprint:verify                       (every runtime)
+ *   npm run blueprint:verify -- aws-lambda
+ *   npm run blueprint:verify -- node --docker      (also its container image)
+ *   npm run blueprint:verify -- node --keep        (leaves the new API on disk)
  *
  * @module blueprint-verify
  */
@@ -26,9 +28,9 @@ import {
   logGo,
   logInfo,
   logOk,
-  logSkip,
   repoRoot,
 } from "../../lib/tool-lib.mjs";
+import { RUNTIMES } from "./runtimes.mjs";
 
 /**
  * Runs a program and shows its output.
@@ -60,33 +62,38 @@ function exec(command, args, cwd) {
 }
 
 boxBanner("🧬 blueprint verify");
-const cli = path.join(repoRoot, "cli", "main.js");
-if (!existsSync(cli)) {
-  logSkip("No cli/ folder: this is an API, not the template.");
-  process.exit(0);
-}
-const folder = mkdtempSync(path.join(tmpdir(), "hono-blueprint-"));
-const project = path.join(folder, "my-api");
-try {
-  exec(
-    process.execPath,
-    [
-      ...[cli, "init", project, "--yes", "--no-install", "--source", repoRoot],
-      ...["--name", "@acme/my-api", "--repo", "acme/my-api"],
-    ],
-    folder,
-  );
-  exec("npm", ["run", "setup"], project);
-  exec("npm", ["run", "api:smoke"], project);
-  logOk("A new API installs, passes its check and starts.");
-  boxDone("blueprint verify");
-} catch (error) {
-  logError(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
-} finally {
-  if (forwardedArgs().includes("--keep")) {
-    logInfo(project);
-  } else {
-    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+const args = forwardedArgs();
+const wanted = args.filter((arg) => !arg.startsWith("--"));
+for (const runtime of wanted.length > 0 ? wanted : Object.keys(RUNTIMES)) {
+  const folder = mkdtempSync(path.join(tmpdir(), `hono-blueprint-${runtime}-`));
+  const project = path.join(folder, "my-api");
+  try {
+    exec(
+      process.execPath,
+      [
+        path.join(repoRoot, "cli", "main.js"),
+        ...["init", project, "--yes", "--no-install", "--source", repoRoot],
+        ...["--runtime", runtime, "--name", "@acme/my-api", "--repo", "acme/my-api"],
+      ],
+      folder,
+    );
+    exec("npm", ["run", "setup"], project);
+    exec("npm", ["run", "api:smoke"], project);
+    if (args.includes("--docker") && existsSync(path.join(project, "Dockerfile"))) {
+      exec("npm", ["run", "api:smoke", "--", "--docker"], project);
+    }
+    logOk(`${runtime}: a new API installs, passes its check and answers.`);
+  } catch (error) {
+    logError(`${runtime}: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  } finally {
+    if (args.includes("--keep")) {
+      logInfo(project);
+    } else {
+      rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+    }
   }
+}
+if (!process.exitCode) {
+  boxDone("blueprint verify");
 }

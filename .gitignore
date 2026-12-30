@@ -196,5 +196,8 @@ rough.txt
 # 🗒️ prompt.txt: local prompt drafts
 prompt.txt
 
+# ☁️ .wrangler/: what `wrangler dev` keeps between runs
+.wrangler/
+
 # 📌 .devenv/ is committed setup code. Do not ignore it.
 #    Also leave .vscode/, .github/, .husky/, src/, configs/, and public tracked.

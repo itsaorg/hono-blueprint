@@ -84,10 +84,11 @@ Every `package.json` script name starts with the tool, then an action (`tsc:type
 | `npm run check`                                      | CI gate, in order: `tsc:typecheck`, `prettier:check`, `eslint:lint`, `layout:check`, `vitest:run`, `tsc:build`         | Yes. The last step rebuilds `dist/`                |
 | `npm run node:dev`                                   | Start the API from `src/` and restart it on changes (`dev`)                                                            | No                                                 |
 | `npm run node:start`                                 | Start the compiled API (`start`)                                                                                       | No                                                 |
-| `npm run api:smoke`                                  | Start the compiled API, call it and stop it (`--docker` builds and checks the image)                                   | No, or a local image                               |
+| `npm run api:smoke`                                  | Run the built API in its own runtime and call it (`--docker` builds and checks the image)                              | No, or a local image                               |
 | `npm run docker:build`                               | Build the container image                                                                                              | Yes, a local image                                 |
 | `npm run docker:ci:linux`                            | Run the CI steps on Linux in a throwaway Docker container, on the committed code                                       | No                                                 |
-| `npm run blueprint:verify`                           | Create a new API with `cli/` in a temporary folder, then install, check and start it (template only)                   | No                                                 |
+| `npm run blueprint:verify`                           | Create a new API with `cli/` in a temporary folder, then install, check and start it, for each runtime (template only) | No                                                 |
+| `npm run blueprint:sync`                             | Write each runtime's `package.json` and lockfile from the root ones (template only)                                    | Yes, in `.blueprint/runtime/`                      |
 | `npm run gh:repo:create`                             | Create the GitHub repo (`--public` or `--private`) and push `main` and `develop` (`--yes` to apply)                    | Yes, a GitHub repo                                 |
 | `npm run gh:repo:visibility`                         | Make the GitHub repo `--public` or `--private` (`--yes` to apply)                                                      | Yes, who can see the repo                          |
 | `npm run tsc:typecheck`                              | Typecheck `src/`, `tests/` and `configs/` (`tsc --noEmit`)                                                             | No                                                 |
@@ -347,6 +348,10 @@ A template can ask its own init questions. It declares them in `package.json` un
 ```
 
 The CLI asks each question (or takes `--example none`, or the default with `--yes`). Files under `.blueprint/<name>/<choice>/` replace or add to the base files for that answer, and `remove` lists paths that answer leaves out (a trailing `/` means a folder). `.blueprint/` itself is never copied.
+
+The `runtime` question has three choices. Files under `src/` that every runtime shares import nothing from Node.js. `.devenv/tools/blueprint/runtimes.mjs` says how the `package.json` of each runtime differs from the root one. After a change to the root `package.json` or lockfile, also one from Dependabot, run `npm run blueprint:sync` and commit the result. A unit test fails until then.
+
+`.github/workflows/blueprint.yml` creates an API for each runtime on Linux and Windows. macOS runs only for pull requests into `main`, which are releases and hotfixes.
 
 Open items I track for the blueprint:
 

@@ -12,6 +12,7 @@
  * @module docker-ci-linux
  */
 
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -23,18 +24,20 @@ import {
   logInfo,
   logOk,
   logSkip,
+  repoRoot,
   run,
 } from "../../lib/tool-lib.mjs";
 import { linuxImage, runInLinux } from "./lib.mjs";
 
-/** The same steps as the Linux job in `.github/workflows/ci.yml`. */
+/** The CI steps, without the container image. */
 export const CI_STEPS = [
   "npm clean-install",
   "npm run check",
   "npm run vitest:coverage",
   "npm run npm:pack:smoke",
   "npm run api:smoke",
-  "npm run blueprint:verify",
+  // Only the template has this one.
+  ...(existsSync(path.join(repoRoot, ".blueprint")) ? ["npm run blueprint:verify"] : []),
 ];
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

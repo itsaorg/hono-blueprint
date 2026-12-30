@@ -10,8 +10,6 @@ const flag = z.enum(["true", "false"]).transform((value) => value === "true");
 const configSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    HOST: z.string().min(1).default("127.0.0.1"),
-    PORT: z.coerce.number().int().min(0).max(65_535).default(3000),
     LOG_LEVEL: z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
@@ -33,23 +31,35 @@ const configSchema = z
 export type Config = z.infer<typeof configSchema>;
 
 /**
- * Reads the settings. An empty variable counts as unset.
+ * Checks environment variables against a schema. An empty variable counts as unset.
  *
- * @param env - Usually `process.env`.
- * @returns The settings, with defaults filled in.
+ * @param schema - The variables to read.
+ * @param env - The environment.
+ * @returns The checked values, with defaults filled in.
  * @throws {Error} When a value is wrong. The message names each variable, not its value.
- *
- * @example
- * ```ts
- * readConfig({ PORT: "8080" }).PORT; // 8080
- * ```
  */
-export function readConfig(env: Record<string, string | undefined>): Config {
+export function parseEnv<T extends z.ZodType>(schema: T, env: Record<string, unknown>): z.infer<T> {
   const given = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ""));
-  const result = configSchema.safeParse(given);
+  const result = schema.safeParse(given);
   if (!result.success) {
     const lines = result.error.issues.map((issue) => `  ${issue.path.join(".")}: ${issue.message}`);
     throw new Error(`Wrong settings:\n${lines.join("\n")}`);
   }
   return result.data;
+}
+
+/**
+ * Reads the settings that every runtime shares.
+ *
+ * @param env - `process.env`, or the bindings of a Worker.
+ * @returns The settings, with defaults filled in.
+ * @throws {Error} When a value is wrong.
+ *
+ * @example
+ * ```ts
+ * readConfig({ LOG_LEVEL: "debug" }).LOG_LEVEL; // "debug"
+ * ```
+ */
+export function readConfig(env: Record<string, unknown>): Config {
+  return parseEnv(configSchema, env);
 }

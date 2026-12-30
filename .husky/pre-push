@@ -17,7 +17,7 @@
 # =============================================================================
 # 📌 Purpose: block `git push` unless `npm run check` passes.
 #    Gate order: tsc:typecheck → prettier:check → eslint:lint → layout:check →
-#    vitest:run → tsc:build. Does NOT run vitest:coverage (no coverage/ writes).
+#    vitest:run → build. Does NOT run vitest:coverage (no coverage/ writes).
 # ▶️ Skip once: HUSKY=0 git push …
 # ⚠️ Do NOT source .husky/_/husky.sh (deprecated in Husky v9+, fails in v10).
 # =============================================================================
