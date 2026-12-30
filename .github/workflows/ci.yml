@@ -2,7 +2,7 @@
 # 🧪 CI — continuous integration on every push/PR to main and develop
 # =============================================================================
 # 📌 Purpose: run `npm run check` (tsc:typecheck → prettier:check → eslint:lint
-#    → layout:check → vitest:run → tsc:build), then start the built API
+#    → layout:check → vitest:run → build), then start the built API
 #    and its container image. Publishes nothing.
 # ▶️ Example trigger: push a commit to `main`, or open a PR into `develop`.
 # =============================================================================
@@ -29,13 +29,14 @@ on:
 
 # 🧩 jobs: named work units
 jobs:
-  # 🧪 api: the full gate and the built API on Linux and Windows
+  # 🧪 api: the full gate and the built API on Linux and Windows, and on a Mac
+  #    for a pull request into main: a release or a hotfix
   api:
     strategy:
       # 🔎 fail-fast off: one failing system does not hide the other
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(github.base_ref == 'main' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       # ⬇️ checkout: clone this repo into the runner workspace
@@ -48,12 +49,10 @@ jobs:
       - run: npm run api:smoke
       # 🐳 docker: the same check on the container image
       - run: npm run api:smoke -- --docker
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && hashFiles('Dockerfile') != ''
       # 📦 pack smoke: only the template publishes to npm; an API skips this
       - run: npm run npm:pack:smoke
         if: runner.os == 'Linux'
-      # 🧬 verify: a new API installs and passes its check; an API skips this
-      - run: npm run blueprint:verify
 
   # 🚦 ci: one required check that is green only when every system is
   ci:

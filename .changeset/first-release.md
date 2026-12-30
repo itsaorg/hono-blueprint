@@ -10,10 +10,11 @@
 
 #### What is in it
 
-- `npx @itsaorg/hono-blueprint init my-api` creates a web API on Hono 5, Node.js and strict TypeScript.
+- `npx @itsaorg/hono-blueprint init my-api` creates a web API on Hono 5 and strict TypeScript.
+- It asks where the API will run: Node.js, Cloudflare Workers or AWS Lambda. The routes are the same code on all three.
 - Zod schemas check the input and make the OpenAPI document, with a page to try it at `/docs`.
 - Checked settings, one shape for every error, health checks, a request log and a clean shutdown.
-- A container image that runs without root.
+- A container image for Node.js, which runs without root, and for AWS Lambda.
 
 #### How it fits together
 
@@ -22,7 +23,9 @@ flowchart LR
     I["init my-api"] --> A["Your API"]
     A --> D["npm run dev"]
     A --> C["npm run check"]
-    A --> B["npm run docker:build"]
+    A --> N["Node.js"]
+    A --> W["Cloudflare Workers"]
+    A --> L["AWS Lambda"]
 ```
 
 #### What to know
