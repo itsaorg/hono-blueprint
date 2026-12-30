@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.2.0 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.3.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 📦 Package identity rewrite
  * ---------------------------------------------------------------
@@ -6,8 +6,9 @@
  * `package-lock.json`: name, description, version 0.0.0, author
  * and the GitHub links. It drops the template's own `bin` and
  * funding. A template whose package.json has `"blueprint": { "private": true }`
- * (a service template) gives a private project with no publishConfig. Applying it twice gives the same text, which keeps the
- * init CLI idempotent.
+ * (a service template) gives a private project with no publishConfig.
+ * `vk.json` gets the name of the repo. Applying it twice gives the
+ * same text, which keeps the init CLI idempotent.
  *
  * HOW TO RUN:
  *   import { applyIdentity, applyLockIdentity } from "./package-json.js";
@@ -128,4 +129,23 @@ export function applyLockIdentity(text, identity, isNew) {
         }
     }
     return `${JSON.stringify(json, null, 2)}\n`;
+}
+/**
+ * Applies the repo name to the text of `.vishwakarma/vk.json`, the config
+ * of `vk`. Only the first `name` changes, so the formatting stays.
+ *
+ * @param text - The template's `vk.json` text.
+ * @param identity - The new project's identity.
+ * @returns The text with the name of the new repo.
+ *
+ * @example
+ * ```ts
+ * applyVkIdentity('{ "name": "ts-blueprint" }', identity);
+ * // '{ "name": "my-lib" }'
+ * ```
+ */
+export function applyVkIdentity(text, identity) {
+    parseObject(text, "vk.json");
+    const { name } = splitRepo(identity.repo);
+    return text.replace(/"name":\s*"[^"]*"/, () => `"name": ${JSON.stringify(name)}`);
 }

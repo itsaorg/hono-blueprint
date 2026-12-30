@@ -2,7 +2,7 @@
 # 🚀 release — check and GitHub Release on version tags
 # =============================================================================
 # 📌 Purpose: on a `v*` tag, run `npm run check`, then create the GitHub
-#    Release with generated notes. The template itself also publishes its
+#    Release with the changelog text and generated notes. The template itself also publishes its
 #    init CLI to npm with provenance; an API has no cli/ folder, so that
 #    step is skipped there. Deploying the API is up to you.
 # 🔐 Trusted Publishing binds to THIS filename (`release.yml`).
@@ -41,14 +41,14 @@ jobs:
       # 🧰 setup: Node from .nvmrc + npm clean-install
       - uses: ./.github/actions/setup
       # 🏷️ tag: must match the version in package.json
-      - run: npm run git:tag:verify
+      - run: npm run vk -- git:tag:verify
       # ✅ check: full CI gate
       - id: check
         run: npm run check
       # 🚢 npm:release: only the template (it ships cli/); an API skips this
       - id: publish
         if: ${{ hashFiles('cli/main.js') != '' }}
-        run: npm run npm:release
+        run: npm run vk -- npm:release --yes
       # 📢 Create GitHub Release even when publish fails (after check passed)
       - name: Create GitHub Release
         if: ${{ always() && steps.check.outcome == 'success' }}
@@ -60,5 +60,7 @@ jobs:
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
             echo "GitHub Release ${GITHUB_REF_NAME} already exists — skipping create."
           else
-            gh release create "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+            notes="${RUNNER_TEMP}/notes.md"
+            npm run -s vk -- changeset:notes "${GITHUB_REF_NAME}" > "${notes}" || : > "${notes}"
+            gh release create "${GITHUB_REF_NAME}" --notes-file "${notes}" --generate-notes --verify-tag
           fi

@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.2.0 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.3.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 📂 Template files
  * ---------------------------------------------------------------
