@@ -40,7 +40,6 @@ describe("hono-blueprint init", () => {
       name: "@acme/my-api",
       version: "0.0.0",
       private: true,
-      main: "dist/main.js",
     });
     for (const key of ["bin", "blueprint", "publishConfig"]) {
       expect(pkg).not.toHaveProperty(key);
