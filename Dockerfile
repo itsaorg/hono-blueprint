@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm clean-install --ignore-scripts
 COPY . .
-RUN npm run tsc:build
+RUN npm run tsc:emit
 
 FROM node:26-slim AS packages
 WORKDIR /app

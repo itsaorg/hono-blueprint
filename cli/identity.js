@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.2.0 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.3.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 🪪 Identity questions
  * ---------------------------------------------------------------
@@ -37,7 +37,21 @@ export function suggestName(dir) {
         .toLowerCase()
         .replace(/[^a-z0-9._-]+/g, "-")
         .replace(/^[-._]+|[-._]+$/g, "");
-    return base || "my-ts-lib";
+    return base || "my-project";
+}
+/**
+ * The folder for a new project when the user names none.
+ *
+ * @param templateName - npm name of the blueprint.
+ * @returns A folder name that says which blueprint it came from.
+ *
+ * @example
+ * ```ts
+ * defaultFolder("@itsaorg/expo-blueprint"); // "my-expo-project"
+ * ```
+ */
+export function defaultFolder(templateName) {
+    return `my-${suggestName(templateName).replace(/-blueprint$/, "")}-project`;
 }
 /**
  * Whether a name is a valid npm package name.
