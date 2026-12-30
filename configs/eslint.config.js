@@ -40,9 +40,10 @@ export default tseslint.config(
       globals: {
         URL: "readonly",
         console: "readonly",
+        fetch: "readonly",
         process: "readonly",
       },
     },
   },
-  { ignores: ["dist/**", "coverage/**", "docs/**", "node_modules/**"] },
+  { ignores: ["cli/**", "dist/**", "coverage/**", "docs/**", "node_modules/**"] },
 );

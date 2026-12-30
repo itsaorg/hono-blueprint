@@ -1,5 +1,5 @@
 {
-  "name": "@itsaorg/ts-blueprint",
-  "entryPoints": ["../src/index.ts"],
+  "name": "hono-blueprint",
+  "entryPoints": ["../src/app.ts", "../src/config.ts", "../src/server.ts"],
   "out": "../docs"
 }

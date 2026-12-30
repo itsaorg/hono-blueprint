@@ -155,8 +155,8 @@ async function main() {
     return;
   }
 
-  logGo("Building package…");
-  run("npm run tsc:build");
+  logGo("Checking the package…");
+  run("npm run npm:pack:smoke");
 
   publishAsPlaceholder(placeholder);
 

@@ -24,13 +24,13 @@ export default defineConfig({
     include: [
       "tests/unit/**/*.test.ts",
       "tests/integration/**/*.test.ts",
-      "tests/consumer/**/*.test.ts",
       "tests/devenv/**/*.test.ts",
       "tests/devenv/**/*.test.mjs",
     ],
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
+      include: ["src/**/*.ts"],
     },
   },
 });
