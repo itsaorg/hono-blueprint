@@ -46,6 +46,10 @@ describe("hono-blueprint init", () => {
     }
   });
 
+  it("puts its own name into vk.json", () => {
+    expect(JSON.parse(read(".vishwakarma/vk.json"))).toMatchObject({ name: "my-api" });
+  });
+
   it("copies the API and leaves the CLI behind", () => {
     for (const file of ["src/main.ts", "Dockerfile", ".dockerignore", ".env.example"]) {
       expect(existsSync(path.join(project, file)), file).toBe(true);

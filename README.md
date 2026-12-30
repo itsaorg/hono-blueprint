@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-26-brightgreen.svg)](https://nodejs.org/)
 
-Start a [Hono](https://hono.dev/) web API with one command, for Node.js, Cloudflare Workers or AWS Lambda. It adds checked input, an OpenAPI document made from the same schemas, checked settings, one shape for every error, health checks, a container image for Node.js and AWS Lambda, and the full [`@itsaorg/ts-blueprint`](https://github.com/itsaorg/ts-blueprint) toolchain: strict TypeScript, ESLint, Prettier, Vitest, Husky, Changesets, Git Flow scripts and CI.
+Start a [Hono](https://hono.dev/) web API with one command, for Node.js, Cloudflare Workers or AWS Lambda. It adds checked input, an OpenAPI document made from the same schemas, checked settings, one shape for every error, health checks, a container image for Node.js and AWS Lambda, and the full [`@itsaorg/ts-blueprint`](https://github.com/itsaorg/ts-blueprint) toolchain: strict TypeScript, ESLint, Prettier, Vitest, Husky, Changesets, Git Flow with [`vk`](https://github.com/itsaorg/vishwakarma) and CI.
 
 ## 📑 Table of Contents
 
@@ -32,11 +32,10 @@ Start a [Hono](https://hono.dev/) web API with one command, for Node.js, Cloudfl
 ## 📋 Requirements
 
 - Node.js 26 (`.nvmrc` pins the major) and Git
-- Git Flow AVH, if you want the branch scripts (`npm run gf:*`)
 - Docker, if you want the container image
 - A Cloudflare or AWS account, only to put an API online there
 
-On Windows, use Git Bash.
+`vk` comes with the project, so there is nothing else to install.
 
 ## 🚀 Quick Start
 
@@ -136,19 +135,21 @@ Settings come from environment variables. For local work, copy `.env.example` to
 
 ## ⌨️ Everyday Commands
 
-| Command                         | What it does                                                        |
-| :------------------------------ | :------------------------------------------------------------------ |
-| `npm run dev`                   | Starts the API and restarts it on changes.                          |
-| `npm run build`                 | Builds the API into `dist/`.                                        |
-| `npm run start`                 | Starts the built API (Node.js).                                     |
-| `npm run check`                 | The gate CI runs: typecheck, format, lint, layout, tests and build. |
-| `npm run vitest:run`            | Runs the tests.                                                     |
-| `npm run api:smoke`             | Runs the built API in its own runtime and calls it.                 |
-| `npm run docker:build`          | Builds the container image (Node.js and AWS Lambda).                |
-| `npm run docker:ci:linux`       | Runs the CI steps on Linux in Docker, against the committed code.   |
-| `npm run npm:deps:add -- <pkg>` | Adds a package.                                                     |
+| Command                            | What it does                                                        |
+| :--------------------------------- | :------------------------------------------------------------------ |
+| `npm run dev`                      | Starts the API and restarts it on changes.                          |
+| `npm run build`                    | Builds the API into `dist/`.                                        |
+| `npm run start`                    | Starts the built API (Node.js).                                     |
+| `npm run check`                    | The gate CI runs: typecheck, format, lint, layout, tests and build. |
+| `npm run vitest:run`               | Runs the tests.                                                     |
+| `npm run api:smoke`                | Runs the built API in its own runtime and calls it.                 |
+| `npm run docker:build`             | Builds the container image (Node.js and AWS Lambda).                |
+| `npm run docker:ci:linux`          | Runs the CI steps on Linux in Docker, against the committed code.   |
+| `vk npm:deps:add <pkg>`            | Adds a package.                                                     |
+| `vk gf:feature:start 12-add-login` | Starts a feature branch for issue 12.                               |
+| `vk doctor`                        | Checks the machine, with a fix for each problem.                    |
 
-Every tool runs through `npm run`. `.github/CONTRIBUTING.md` lists every script and the branch and release flow.
+Every tool comes with the project. For a plain `vk`, install it once with `npm install --global @itsaorg/vishwakarma`: it hands over to the version your project pins. Without that, run `npm run vk -- <command>`. `.github/CONTRIBUTING.md` lists every command and the branch and release flow.
 
 ## 🌍 Runtimes
 

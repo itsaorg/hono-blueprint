@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.2.0 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.3.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 🏗️ Scaffold
  * ---------------------------------------------------------------
@@ -7,7 +7,7 @@
  *   - a missing file is created;
  *   - a file that already matches is left alone (unchanged);
  *   - a file the user changed is kept, unless `force` is set;
- *   - `package.json` and `package-lock.json` get the identity;
+ *   - `package.json`, `package-lock.json` and `vk.json` get the identity;
  *   - a dry run reports the same plan and writes nothing.
  *
  * HOW TO RUN:
@@ -20,9 +20,11 @@
  * ============================================================== */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { applyIdentity, applyLockIdentity } from "./package-json.js";
+import { applyVkIdentity, applyIdentity, applyLockIdentity } from "./package-json.js";
 import { isRemoved, overlayPrefixes } from "./options.js";
 import { listOverlayFiles, listTemplateFiles } from "./template-files.js";
+/** The config of `vk`, which holds the name of the repo. */
+const VK_CONFIG = ".vishwakarma/vk.json";
 /**
  * Writes a file, creating its folder, unless this is a dry run.
  *
@@ -63,13 +65,17 @@ function identityFile(relative, source, target, options) {
 /**
  * Handles one ordinary template file.
  *
+ * @param relative - Path in the project, `/`-separated.
  * @param source - Template file path.
  * @param target - Project file path.
  * @param options - Scaffold options.
  * @returns The outcome.
  */
-function plainFile(source, target, options) {
-    const data = readFileSync(source);
+function plainFile(relative, source, target, options) {
+    const raw = readFileSync(source);
+    const data = relative === VK_CONFIG
+        ? Buffer.from(applyVkIdentity(raw.toString("utf8"), options.identity))
+        : raw;
     if (!existsSync(target)) {
         write(target, data, options.dryRun);
         return "created";
@@ -117,7 +123,7 @@ export function scaffold(options) {
         const target = path.join(options.targetDir, ...relative.split("/"));
         const outcome = relative === "package.json" || relative === "package-lock.json"
             ? identityFile(relative, source, target, options)
-            : plainFile(source, target, options);
+            : plainFile(relative, source, target, options);
         entries.push({ path: relative, outcome });
     }
     const changelog = path.join(options.targetDir, "CHANGELOG.md");

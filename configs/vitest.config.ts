@@ -24,8 +24,6 @@ export default defineConfig({
     include: [
       "tests/unit/**/*.test.ts",
       "tests/integration/**/*.test.ts",
-      "tests/devenv/**/*.test.ts",
-      "tests/devenv/**/*.test.mjs",
       "tests/unit/cli/**/*.test.mjs",
     ],
     coverage: {

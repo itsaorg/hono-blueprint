@@ -1,4 +1,4 @@
-// Generated from @itsaorg/ts-blueprint@1.2.0 src/cli by npm run cli:export. Do not edit here.
+// Generated from @itsaorg/ts-blueprint@1.3.0 src/cli by npm run cli:export. Do not edit here.
 /** ==============================================================
  * 🚀 Init run
  * ---------------------------------------------------------------
@@ -25,7 +25,7 @@ import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { parseCliArgs } from "./args.js";
-import { resolveIdentity } from "./identity.js";
+import { defaultFolder, resolveIdentity } from "./identity.js";
 import { optionHelpLines, resolveChoices } from "./options.js";
 import { scaffold } from "./scaffold.js";
 import { cloneTemplate, readOwnTemplateSource } from "./template-source.js";
@@ -164,7 +164,8 @@ export async function run(argv) {
     let cloned = null;
     try {
         console.log(`\n🧰 ${source.name} ${source.version}\n`);
-        const dir = args.dir ?? (ask === null ? "my-ts-lib" : await ask("📁 Project folder", "my-ts-lib"));
+        const folder = defaultFolder(source.name);
+        const dir = args.dir ?? (ask === null ? folder : await ask("📁 Project folder", folder));
         const targetDir = path.resolve(dir);
         const identity = await resolveIdentity(args, dir, gitUserName(), ask);
         const choices = await resolveChoices(source.options, args.choices, ask);
