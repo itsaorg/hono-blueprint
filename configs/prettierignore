@@ -2,5 +2,6 @@ dist/
 coverage/
 docs/
 node_modules/
+.wrangler/
 # 📤 cli/: compiled init CLI from ts-blueprint (see CONTRIBUTING.md)
 cli/

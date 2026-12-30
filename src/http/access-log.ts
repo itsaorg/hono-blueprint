@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { MiddlewareHandler } from "hono";
-import type { Logger } from "pino";
+import type { Logger } from "./logger.ts";
 
 /**
  * Logs one line for each request, without the query string or any header.
@@ -22,6 +22,6 @@ export function accessLog(logger: Logger): MiddlewareHandler {
       status: c.res.status,
       ms: Math.round(performance.now() - start),
     };
-    logger[c.req.path.startsWith("/health/") ? "debug" : "info"](line, "request");
+    logger[c.req.path.startsWith("/health/") ? "debug" : "info"]("request", line);
   };
 }

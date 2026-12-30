@@ -26,6 +26,7 @@ export default defineConfig({
       "tests/integration/**/*.test.ts",
       "tests/devenv/**/*.test.ts",
       "tests/devenv/**/*.test.mjs",
+      "tests/unit/cli/**/*.test.mjs",
     ],
     coverage: {
       provider: "v8",

@@ -30,7 +30,8 @@
 
 import { forwardedArgs, runTool } from "../../lib/tool-lib.mjs";
 
-const args = [].concat(forwardedArgs());
+// Name the config, or lint-staged also reads each package.json in .blueprint/.
+const args = ["--config", "package.json"].concat(forwardedArgs());
 process.exitCode = runTool({
   label: "lint-staged",
   bin: "lint-staged",

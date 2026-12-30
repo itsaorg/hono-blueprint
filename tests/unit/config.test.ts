@@ -6,10 +6,8 @@ import { readConfig } from "../../src/config.ts";
 
 describe("readConfig", () => {
   it("has a default for every setting and ignores empty variables", () => {
-    expect(readConfig({ PORT: "", LOG_LEVEL: "" })).toEqual({
+    expect(readConfig({ LOG_LEVEL: "" })).toEqual({
       NODE_ENV: "development",
-      HOST: "127.0.0.1",
-      PORT: 3000,
       LOG_LEVEL: "info",
       DOCS: true,
       CORS_ORIGINS: [],
@@ -30,8 +28,8 @@ describe("readConfig", () => {
   });
 
   it("names every wrong variable but not its value", () => {
-    const read = () => readConfig({ PORT: "sesame", DOCS: "maybe" });
-    expect(read).toThrow(/PORT: [^]*DOCS: /);
-    expect(read).not.toThrow(/sesame|"?maybe"?$/);
+    const read = () => readConfig({ LOG_LEVEL: "sesame", BODY_LIMIT_BYTES: "-7" });
+    expect(read).toThrow(/LOG_LEVEL: [^]*BODY_LIMIT_BYTES: /);
+    expect(read).not.toThrow(/sesame|-7/);
   });
 });

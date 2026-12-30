@@ -1,0 +1,33 @@
+# =============================================================================
+# 🧬 blueprint — create an API for each runtime and run its full check
+# =============================================================================
+# 📌 Purpose: prove that what `npx @itsaorg/hono-blueprint init` creates
+#    installs, passes `npm run check` and answers in its own runtime. On Linux
+#    also its container image. New APIs do not get this file.
+# ▶️ Example trigger: open a PR into `develop`.
+# =============================================================================
+
+name: blueprint
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  verify:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # 🍎 macOS only for a pull request into main: a release or a hotfix
+        os: ${{ fromJSON(github.base_ref == 'main' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+        runtime: [node, cloudflare-workers, aws-lambda]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run blueprint:verify -- ${{ matrix.runtime }} ${{ runner.os == 'Linux' && '--docker' || '' }}

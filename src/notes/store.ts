@@ -1,12 +1,11 @@
 // Copyright 2026 Astitv Singh <https://github.com/astitvsingh>.
 // SPDX-License-Identifier: Apache-2.0
 
-import { randomUUID } from "node:crypto";
 import type { Note } from "./schema.ts";
 
 /**
- * Keeps notes in memory, so they are gone after a restart. Replace the inside
- * with your database: the methods are async for that reason.
+ * Keeps notes in memory, so they are gone after a restart and each
+ * instance of the API has its own. Replace the inside with your database: the methods are async for that reason.
  */
 export class NotesStore {
   readonly #notes = new Map<string, Note>();
@@ -23,7 +22,7 @@ export class NotesStore {
 
   /** Saves a new note. */
   create(input: Pick<Note, "title" | "body">): Promise<Note> {
-    const note = { id: randomUUID(), ...input, createdAt: new Date().toISOString() };
+    const note = { id: crypto.randomUUID(), ...input, createdAt: new Date().toISOString() };
     this.#notes.set(note.id, note);
     return Promise.resolve(note);
   }
