@@ -1,7 +1,7 @@
 {
   "name": "@itsaorg/hono-blueprint",
   "description": "Hono web API blueprint: a typed, validated and documented HTTP service on Node.js, with health checks, tests and a container image, plus the ts-blueprint toolchain and an init CLI",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "author": {
     "name": "Astitv Singh",
     "url": "https://github.com/astitvsingh"
@@ -159,7 +159,7 @@
   },
   "overrides": {
     "typedoc": {
-      "minimatch": "^11.0.1"
+      "minimatch": "^11.0.25"
     }
   },
   "lint-staged": {
