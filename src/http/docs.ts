@@ -25,5 +25,15 @@ export function addDocs(app: OpenAPIHono): void {
       description: manifest.description,
     },
   });
-  app.get("/docs", Scalar({ url: "/openapi.json", pageTitle: manifest.name }));
+  app.get(
+    "/docs",
+    Scalar({
+      url: "/openapi.json",
+      pageTitle: manifest.name,
+      // Scalar's own services stay off: usage data, AI chat, sharing and hosting.
+      telemetry: false,
+      agent: { disabled: true },
+      showDeveloperTools: "never",
+    }),
+  );
 }
